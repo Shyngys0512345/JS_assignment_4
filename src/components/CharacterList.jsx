@@ -5,6 +5,7 @@ import "./CharacterList.css";
 const CharacterList = () => {
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState(""); 
 
   const fetchCharacters = async () => {
     setLoading(true);
@@ -14,17 +15,43 @@ const CharacterList = () => {
     setLoading(false);
   };
 
+  const filteredCharacters = characters.filter((char) =>
+    char.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const clearSearch = () => {
+    setSearch("");
+  };
+
   return (
     <div className="character-list">
       <button onClick={fetchCharacters} disabled={loading}>
         {loading ? "Loading..." : "Load Characters"}
       </button>
 
+      <div className="search-bar">
+        <input
+          type="text"
+          placeholder="Search by name..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        {search && (
+          <button className="clear-btn" onClick={clearSearch}>
+            Clear
+          </button>
+        )}
+      </div>
+
       <ul>
-        {characters.map((char) => (
+        {filteredCharacters.map((char) => (
           <CharacterCard key={char.id} character={char} />
         ))}
       </ul>
+
+      {characters.length > 0 && filteredCharacters.length === 0 && (
+        <p>No characters found.</p>
+      )}
     </div>
   );
 };
